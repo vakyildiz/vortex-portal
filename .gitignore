@@ -1,0 +1,16 @@
+# Veritabanı ve çalışma dosyaları: veri depoya girmez
+data/*.db
+data/*.db-journal
+data/*.db-wal
+data/*.db-shm
+data/oturumlar.json
+data/bildirim.log
+data/portal.log
+data/logo/
+
+# Demo şirketi ve kullanıcıları: gerçek banka bilgisi ve PIN taşıyor
+araclar/demo-kayit.json
+
+# Yerel
+.DS_Store
+node_modules/
