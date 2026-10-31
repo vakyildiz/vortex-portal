@@ -131,26 +131,22 @@ function musterileriCiz(kap) {
       <th class="sag" data-s="odenen">Tahsil${siraOk(thSira, 'odenen')}</th>
       <th class="sag" data-s="bakiye">Bakiye${siraOk(thSira, 'bakiye')}</th>
       <th class="sag" data-s="avans">Avans${siraOk(thSira, 'avans')}</th>
-      <th></th></tr></thead>
+      </tr></thead>
     <tbody>${veri.musteriler.map((m) => `
-      <tr class="tiklanir" data-cari="${m.musteri_id}" title="Cari ekstreyi aç">
+      <tr class="tiklanir" data-cari="${m.musteri_id}" title="Cari ekstreyi ve ödeme girişini aç">
         <td style="font-weight:550">${kacis(m.unvan)}
-          ${m.ulke ? `<span style="color:var(--metin-3);font-weight:400"> · ${kacis(m.ulke)}</span>` : ''}
-          <div style="font-size:11px;color:var(--metin-3)">${m.teklif_sayisi} proforma</div></td>
+          <div style="font-size:11px;color:var(--metin-3);font-weight:400">${
+            m.ulke ? kacis(m.ulke) + ' · ' : ''}${m.teklif_sayisi} proforma</div></td>
         <td class="sag sayi">${cokPara(m.pb, 'toplam')}</td>
         <td class="sag sayi" style="color:var(--yesil)">${cokPara(m.pb, 'odenen')}</td>
         <td class="sag sayi kalin" style="color:${m.gecikme_gun > 0 ? 'var(--kirmizi)' : m.bakiye > 0.005 ? 'var(--amber)' : 'var(--yesil)'}">${cokPara(m.pb, 'bakiye')}
           ${m.gecikme_gun > 0 ? `<div style="font-size:10.5px;font-weight:400;color:var(--kirmizi)">${cokPara(m.pb, 'gecikmis')} · ${m.gecikme_gun} gün</div>` : ''}</td>
         <td class="sag sayi" style="color:${m.avans > 0.005 ? 'var(--mavi)' : 'var(--metin-3)'}">${cokPara(m.pb, 'avans')}</td>
-        <td class="sag" style="white-space:nowrap"><button class="dg dg-sade dg-k" data-odeme="${m.musteri_id}">Cari / ödeme</button></td>
       </tr>`).join('')}</tbody></table></div>`;
   siralamayiBagla(el, thSira, () => musterileriCiz(kap));
   // Müşteriye tıklayınca cari ekstre açılır; ödeme de oranın altında girilir
   el.querySelectorAll('[data-cari]').forEach((tr) => {
     tr.onclick = () => git('tahsilat-cari', `${katman}:${tr.dataset.cari}`);
-  });
-  el.querySelectorAll('[data-odeme]').forEach((b) => {
-    b.onclick = (ev) => { ev.stopPropagation(); git('tahsilat-cari', `${katman}:${b.dataset.odeme}`); };
   });
 }
 
