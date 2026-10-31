@@ -1,6 +1,6 @@
 /* Vortex — Gösterge paneli */
 import { durum, api, usd, kisaUsd, yuzde, sayi, kacis, tarihSaat, durumEtiketi, marjSinifi } from './cekirdek.js';
-import { git } from './app.js';
+import { git, yetkim } from './app.js';
 import { acikTekliflerYukle } from './takip.js';
 
 export async function gosterge(kap) {
@@ -43,7 +43,7 @@ export async function gosterge(kap) {
       <span class="ikon">⚠</span>
       <div style="flex:1"><b>Vadesi geçmiş alacak: ${kisaUsd(s.gecikmis)}</b>
         · ${sayi(s.gecikmeSayisi)} sipariş · en eskisi ${sayi(s.enEskiGecikme)} gün.
-        <a href="#" data-gecikme-ac style="color:var(--vurgu);text-decoration:none"><b>Tahsilatı aç →</b></a></div>
+        ${yetkim('tahsilat_gor') ? `<a href="#" data-gecikme-ac style="color:var(--vurgu);text-decoration:none"><b>Tahsilatı aç →</b></a>` : ''}</div>
     </div>` : ''}
 
     <div class="izgara iz-4">
