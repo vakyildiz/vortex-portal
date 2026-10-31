@@ -205,13 +205,23 @@ function girisEkrani(hataMesaji = '') {
   setTimeout(() => (kodEl.value ? pin : kodEl).focus(), 80);
 }
 
+/* Rol adları sunucudaki yetki.mjs ROL_ADI ile aynı kalmalı; ikisi de aynı
+   üç rolü tanır. Aracı (ikinci katman) rolü üründe yok. */
+const ROL_ADI = { SIRKET: 'Yönetici', OFIS: 'Ofis personeli', TEDARIK: 'Tedarik personeli' };
+
+/* Oturum penceresinde rolün ne gördüğü tek cümleyle anlatılır. */
+const ROL_ACIKLAMA = {
+  SIRKET: 'Bütün satış rakamlarını, maliyetleri, tahsilatları ve ayarları görürsünüz.',
+  OFIS: 'Teklif ve sipariş ekranlarını kullanırsınız; tahsilat ve ayarlar kapalıdır.',
+  TEDARIK: 'Yalnız size atanan siparişlerin adetlerini görür ve girersiniz; fiyat ve maliyet gösterilmez.',
+};
+
 /* ── KABUK ───────────────────────────────────────────────────────────── */
 function kabuk() {
   const rol = durum.kullanici.rol;
   document.body.dataset.rol = rol;
   const bas = durum.kullanici.ad.split(' ').map((x) => x[0]).slice(0, 2).join('').toUpperCase();
-  const rolRenk = rol === 'ARACI' ? 'var(--katman-araci)'
-    : rol === 'TEDARIK' ? 'var(--mavi, #2563EB)'
+  const rolRenk = rol === 'TEDARIK' ? 'var(--mavi, #2563EB)'
     : rol === 'OFIS' ? 'var(--mor)' : 'var(--katman-sirket)';
 
   kok.innerHTML = `
@@ -249,11 +259,7 @@ function kabuk() {
           <span class="av" style="background:${rolRenk}">${bas}</span>
           <span>
             <span class="ad">${kacis(durum.kullanici.ad)}</span><br>
-            <span class="rol" style="color:${rolRenk}">${
-              rol === 'ARACI' ? 'Aracı katmanı'
-              : rol === 'TEDARIK' ? 'Tedarik personeli'
-              : rol === 'OFIS' ? 'Ofis kullanıcısı'
-              : 'Şirket katmanı'}</span>
+            <span class="rol" style="color:${rolRenk}">${kacis(ROL_ADI[rol] || rol)}</span>
             ${durum.sunucu ? `<br><span class="makine" title="${kacis(durum.sunucu.veritabani)}">${
               kacis(durum.sunucu.makine)} · ${durum.sunucu.teklif_sayisi} teklif</span>` : ''}
           </span>
@@ -337,13 +343,11 @@ function kullaniciMenusu() {
     baslik: 'Oturum',
     govde: `
       <div style="display:flex;flex-direction:column;gap:14px">
-        <div class="uyari-serit ${rol === 'ARACI' ? 'dikkat' : 'bilgi'}">
-          <span class="ikon">${rol === 'ARACI' ? '◇' : '◈'}</span>
+        <div class="uyari-serit bilgi">
+          <span class="ikon">◈</span>
           <div>
-            <b>${rol === 'ARACI' ? 'Aracı katmanı' : 'Şirket katmanı'}</b><br>
-            ${rol === 'ARACI'
-              ? 'Şirket tekliflerini ve kendi kopyalarınızı görürsünüz. Şirket kullanıcısı bu kopyaları göremez.'
-              : 'Yalnızca şirketin satış rakamlarını ve tahsilatlarını görürsünüz.'}
+            <b>${kacis(ROL_ADI[rol] || rol)}</b><br>
+            ${kacis(ROL_ACIKLAMA[rol] || '')}
           </div>
         </div>
         <div style="font-size:13px;color:var(--metin-2)">
@@ -377,7 +381,7 @@ const SAYFALAR = {
 const TEDARIK_SAYFALARI = new Set(['tedarik', 'tedarik-detay']);
 
 /* Ofis rolü tahsilat yapmaz: o sayfa menüde de yoktur, adresi elle yazsa
-   da sunucu reddeder. Aracı katmanı zaten rol bazlı gizli. */
+   da sunucu reddeder. */
 
 
 /** Dar ekranda menüyü açan ☰ düğmesi, sayfanın üst çubuğunun başına konur. */
