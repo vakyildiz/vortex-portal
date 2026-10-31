@@ -187,7 +187,9 @@ function ciz() {
         <td>${cubuk(x.sevk_orani, sayi(x.sevk) + ' / ' + sayi(x.gerekli))}${x.paketlenen > 0
           ? `<div class="alt-bilgi" style="color:var(--mavi)" title="Gönderi Hazırlanıyor: paketlendi, depodan çıkmadı">${sayi(x.paketlenen)} paketlendi</div>` : ''}</td>
         <td class="sag sayi kalin">${para(x.tutar, x.para_birimi)}</td>
-        <td class="sag sayi" style="color:${x.bakiye > 0.01 ? 'var(--amber)' : 'var(--yesil)'}">${para(x.bakiye, x.para_birimi)}</td>
+        <td class="sag sayi" style="color:${x.gecikme_gun > 0 ? 'var(--kirmizi)' : x.bakiye > 0.01 ? 'var(--amber)' : 'var(--yesil)'}"
+          title="${x.vade_tarihi ? 'Vade ' + tarih(x.vade_tarihi) : 'Vade sevkiyatla başlar'}">${para(x.bakiye, x.para_birimi)}${
+          x.gecikme_gun > 0 ? `<div style="font-size:10.5px;font-weight:400">${x.gecikme_gun} gün gecikti</div>` : ''}</td>
         <td class="orta">${x.tedarik_sirketten
           ? (x.tedarike_aktarim
             ? `<span class="alt-bilgi" title="Tedarik şirket siparişinde yürüyor (${kacis(x.sirket_teklif_no || '')}), ${kacis(x.tedarike_aktaran || '')} aktardı">↓ ${tarih(x.tedarike_aktarim)} · şirket</span>`

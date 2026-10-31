@@ -49,7 +49,9 @@ async function yukle(kap) {
   const araci = katman === 'ARACI';
 
   kap.querySelector('#th-alt').textContent =
-    `${araci ? 'Aracı hesabı' : 'Şirket hesabı'} · ${sayi(o.musteri_sayisi)} müşteri · açık bakiye ${cokPara(veri.para_birimleri, 'bakiye', 0)}`;
+    `${araci ? 'Aracı hesabı' : 'Şirket hesabı'} · ${sayi(o.musteri_sayisi)} müşteri · açık bakiye ${cokPara(veri.para_birimleri, 'bakiye', 0)}`
+    + (o.gecikmis_musteri ? ` · ${o.gecikmis_musteri} müşteride vade geçti` : '');
+  const enEski = veri.musteriler.reduce((a, m) => Math.max(a, m.gecikme_gun || 0), 0);
   const pbH = veri.para_birimleri;
   // Birden çok para birimi varsa altta USD karşılığı not olarak durur
   const usdNot = (v) => (cokParaMi(pbH) ? `<div class="ipucu">USD karşılığı ${usd(v, 0)}</div>` : '');
@@ -62,6 +64,14 @@ async function yukle(kap) {
               : 'Aracının kendi tahsilatları buraya girmez.'}</div>
     </div>
 
+    ${o.gecikmis_musteri ? `
+    <div class="uyari-serit tehlike" style="margin-bottom:16px;font-size:12.5px">
+      <span class="ikon">⚠</span>
+      <div><b>Vadesi geçmiş alacak: ${cokPara(pbH, 'gecikmis', 0)}</b>
+        · ${o.gecikmis_musteri} müşteri · en eskisi ${enEski} gün.
+        <span style="color:var(--metin-2)">Gecikmiş tutar açık bakiyenin içindedir.</span></div>
+    </div>` : ''}
+
     <div class="izgara iz-4" style="margin-bottom:18px">
       <div class="olcum">
         <div class="etiket">Toplam alacak</div><div class="deger">${cokPara(pbH, 'toplam', 0)}</div>
@@ -69,8 +79,11 @@ async function yukle(kap) {
       <div class="olcum iyi">
         <div class="etiket">Tahsil edilen</div><div class="deger">${cokPara(pbH, 'odenen', 0)}</div>
         <div class="ince-ilerleme"><span style="width:${o.toplam > 0 ? Math.min(o.odenen / o.toplam * 100, 100) : 0}%"></span></div></div>
-      <div class="olcum ${o.bakiye > 0 ? 'uyari' : ''}">
-        <div class="etiket">Açık bakiye</div><div class="deger">${cokPara(pbH, 'bakiye', 0)}</div>${usdNot(o.bakiye)}</div>
+      <div class="olcum ${o.gecikmis > 0.005 ? 'kotu' : o.bakiye > 0 ? 'uyari' : ''}">
+        <div class="etiket">Açık bakiye</div><div class="deger">${cokPara(pbH, 'bakiye', 0)}</div>
+        ${o.gecikmis > 0.005
+          ? `<div class="ipucu" style="color:var(--kirmizi)">${cokPara(pbH, 'gecikmis', 0)} vadesi geçti</div>`
+          : '<div class="ipucu">vadesi geçen yok</div>'}${usdNot(o.bakiye)}</div>
       <div class="olcum ${o.avans > 0.005 ? 'iyi' : ''}">
         <div class="etiket">Dağıtılmamış</div><div class="deger">${cokPara(pbH, 'avans', 0)}</div>
         <div class="ipucu">${o.avans > 0.005 ? 'proformaya bağlanmayı bekliyor' : 'avans yok'}</div></div>
@@ -98,6 +111,19 @@ async function yukle(kap) {
   hareketleriCiz(kap);
 }
 
+/* Vade etiketi. Gecikme varsa kırmızı gün sayısı, yoksa sade tarih. Vadesi
+   henüz işlemeyen sipariş (vadeli satış ama mal çıkmamış) tire gösterir:
+   olmayan bir tarih uydurulmaz. */
+function vadeEtiketi(t) {
+  if (!t.vade_tarihi) {
+    return '<span style="color:var(--metin-3)" title="Vadeli satış; vade sevkiyatla başlar">—</span>';
+  }
+  if (t.gecikme_gun > 0) {
+    return `<span class="etiket et-kirmizi" title="Vade ${tarih(t.vade_tarihi)}">${t.gecikme_gun} gün gecikti</span>`;
+  }
+  return `<span style="color:var(--metin-2)">${tarih(t.vade_tarihi)}</span>`;
+}
+
 const thSira = { alan: 'bakiye', yon: -1 };
 
 function musterileriCiz(kap) {
@@ -119,7 +145,8 @@ function musterileriCiz(kap) {
           <div style="font-size:11px;color:var(--metin-3)">${m.teklif_sayisi} proforma</div></td>
         <td class="sag sayi">${cokPara(m.pb, 'toplam')}</td>
         <td class="sag sayi" style="color:var(--yesil)">${cokPara(m.pb, 'odenen')}</td>
-        <td class="sag sayi kalin" style="color:${m.bakiye > 0.005 ? 'var(--amber)' : 'var(--yesil)'}">${cokPara(m.pb, 'bakiye')}</td>
+        <td class="sag sayi kalin" style="color:${m.gecikme_gun > 0 ? 'var(--kirmizi)' : m.bakiye > 0.005 ? 'var(--amber)' : 'var(--yesil)'}">${cokPara(m.pb, 'bakiye')}
+          ${m.gecikme_gun > 0 ? `<div style="font-size:10.5px;font-weight:400;color:var(--kirmizi)">${cokPara(m.pb, 'gecikmis')} · ${m.gecikme_gun} gün</div>` : ''}</td>
         <td class="sag sayi" style="color:${m.avans > 0.005 ? 'var(--mavi)' : 'var(--metin-3)'}">${cokPara(m.pb, 'avans')}</td>
         <td class="sag" style="white-space:nowrap"><button class="dg dg-sade dg-k" data-odeme="${m.musteri_id}">Cari / ödeme</button></td>
       </tr>`).join('')}</tbody></table></div>`;
@@ -135,10 +162,12 @@ function musterileriCiz(kap) {
 
 function teklifleriCiz(kap) {
   const el = kap.querySelector('#th-teklifler');
-  const acik = veri.teklifler.filter((t) => t.bakiye > 0.005);
+  // Vadesi geçenler başta: ekranı açan kişi önce peşine düşeceği işi görür
+  const acik = veri.teklifler.filter((t) => t.bakiye > 0.005)
+    .sort((a, b) => (b.gecikme_gun - a.gecikme_gun) || (b.bakiye - a.bakiye));
   if (!acik.length) { el.innerHTML = bosKutu('Açık proforma yok', 'Tüm bakiyeler kapanmış.'); return; }
   el.innerHTML = `<div class="tablo-sar"><table class="t">
-    <thead><tr><th>Proforma</th><th>Müşteri</th><th>Tarih</th>
+    <thead><tr><th>Proforma</th><th>Müşteri</th><th>Tarih</th><th>Vade</th>
       <th class="sag">Tutar</th><th class="sag">Ödenen</th><th class="sag">Bakiye</th></tr></thead>
     <tbody>${acik.map((t) => `
       <tr class="tiklanir" data-tid="${t.id}">
@@ -146,9 +175,10 @@ function teklifleriCiz(kap) {
           <div><span class="etiket et-notr" style="font-size:9.5px;padding:1px 6px;color:${kacis(t.sirket_renk)}">${kacis(t.sirket_kod)}</span></div></td>
         <td style="font-size:12.5px">${kacis(t.musteri_unvan || '—')}</td>
         <td style="white-space:nowrap;color:var(--metin-2);font-size:12.5px">${tarih(t.tarih)}</td>
+        <td style="white-space:nowrap;font-size:12px">${vadeEtiketi(t)}</td>
         <td class="sag sayi">${para(t.tutar, t.para_birimi)}</td>
         <td class="sag sayi" style="color:var(--yesil)">${para(t.odenen, t.para_birimi)}</td>
-        <td class="sag sayi kalin" style="color:var(--amber)">${para(t.bakiye, t.para_birimi)}</td>
+        <td class="sag sayi kalin" style="color:${t.gecikme_gun > 0 ? 'var(--kirmizi)' : 'var(--amber)'}">${para(t.bakiye, t.para_birimi)}</td>
       </tr>`).join('')}</tbody></table></div>`;
   el.querySelectorAll('[data-tid]').forEach((tr) => {
     tr.onclick = () => git('teklif-detay', tr.dataset.tid);
@@ -319,7 +349,7 @@ export function tahsilatFormu(mevcut, bitince, sabitKatman = null) {
     }
     const oncekiler = new Map((mevcut?.dagitimlar || []).map((d) => [d.teklif_id, d.tutar]));
     el.innerHTML = `<div class="tablo-sar" style="max-height:32vh;overflow-y:auto"><table class="t">
-      <thead><tr><th>Proforma</th><th>Tarih</th><th>Durum</th>
+      <thead><tr><th>Proforma</th><th>Tarih</th><th>Vade</th><th>Durum</th>
         <th class="sag">Tutar</th><th class="sag">Ödenen</th><th class="sag">Bakiye</th>
         <th class="sag" style="width:110px">Bu ödemeden</th></tr></thead>
       <tbody>${acikTeklifler.map((t) => {
@@ -329,6 +359,7 @@ export function tahsilatFormu(mevcut, bitince, sabitKatman = null) {
         return `<tr ${bakiye <= 0.005 ? 'style="opacity:.5"' : ''}>
           <td class="mono kalin">${kacis(t.teklif_no)}</td>
           <td style="white-space:nowrap;font-size:12.5px">${tarih(t.tarih)}</td>
+          <td style="white-space:nowrap;font-size:11.5px">${vadeEtiketi(t)}</td>
           <td style="font-size:12px;color:var(--metin-2)">${kacis(t.durum)}</td>
           <td class="sag sayi">${pf(t.tutar)}</td>
           <td class="sag sayi" style="color:var(--yesil)">${pf(t.odenen - kendi)}</td>

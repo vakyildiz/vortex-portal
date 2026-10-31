@@ -38,6 +38,14 @@ export async function gosterge(kap) {
     </div>` : ''}
 
 
+    ${s.gecikmeSayisi ? `
+    <div class="uyari-serit tehlike" style="font-size:12.5px">
+      <span class="ikon">⚠</span>
+      <div style="flex:1"><b>Vadesi geçmiş alacak: ${kisaUsd(s.gecikmis)}</b>
+        · ${sayi(s.gecikmeSayisi)} sipariş · en eskisi ${sayi(s.enEskiGecikme)} gün.
+        <a href="#" data-gecikme-ac style="color:var(--vurgu);text-decoration:none"><b>Tahsilatı aç →</b></a></div>
+    </div>` : ''}
+
     <div class="izgara iz-4">
       <div class="olcum">
         <div class="etiket">Ciro (onaylanan işler)</div>
@@ -56,10 +64,11 @@ export async function gosterge(kap) {
         <div class="ince-ilerleme"><span style="width:${Math.min(tahsilOran, 100)}%"></span></div>
         <div class="ipucu">${yuzde(tahsilOran, 0)} tahsilat oranı</div>
       </div>
-      <div class="olcum ${s.acikBakiye > 0 ? 'uyari' : ''}">
+      <div class="olcum ${s.gecikmis > 0.005 ? 'kotu' : s.acikBakiye > 0 ? 'uyari' : ''}">
         <div class="etiket">Açık bakiye</div>
         <div class="deger">${kisaUsd(s.acikBakiye)}</div>
-        <div class="ipucu">tahsil edilmeyi bekleyen</div>
+        <div class="ipucu"${s.gecikmis > 0.005 ? ' style="color:var(--kirmizi)"' : ''}>${
+          s.gecikmis > 0.005 ? `${kisaUsd(s.gecikmis)} vadesi geçti` : 'tahsil edilmeyi bekleyen'}</div>
       </div>
     </div>
 
@@ -159,6 +168,9 @@ export async function gosterge(kap) {
   });
   kap.querySelectorAll('[data-is]').forEach((b) => {
     b.onclick = () => git('teklif-detay', b.dataset.is);
+  });
+  kap.querySelectorAll('[data-gecikme-ac]').forEach((a) => {
+    a.onclick = (e) => { e.preventDefault(); git('tahsilat'); };
   });
 }
 
