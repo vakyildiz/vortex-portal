@@ -17,7 +17,6 @@ export async function gosterge(kap) {
       <div class="alt">${kacis(durum.kullanici.ad)} · ${new Date().toLocaleDateString('tr-TR', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })}</div>
     </div>
     <div class="sag">
-      <span class="katman-rozet ${rol === 'ARACI' ? 'araci' : 'sirket'}">${rol === 'ARACI' ? 'Aracı katmanı' : 'Şirket katmanı'}</span>
       <button class="dg dg-ana" onclick="vxGit('teklif-detay','yeni')">＋ Yeni teklif</button>
     </div>
   </div>

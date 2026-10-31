@@ -971,16 +971,13 @@ function eslesmeGoster(kap, c, tedAdlari) {
 const ROL_BILGI = {
   OFIS: { ad: 'Ofis kullanıcısı',
     aciklama: 'Sizin adınıza teklif ve sipariş girer, tedarik yapar, sevkiyat açar. '
-      + 'Tahsilat yapamaz, para hareketlerine giremez. Aracı katmanını hiç görmez.' },
+      + 'Tahsilat yapamaz, para hareketlerine giremez.' },
   TEDARIK: { ad: 'Tedarik personeli',
     aciklama: 'Yalnız kendisine açılan siparişleri görür, tedarik adedi girer. '
       + 'Fiyat, maliyet, marj, tahsilat ve müşteri bilgisi ona hiç gönderilmez.' },
-  ARACI: { ad: 'Aracı kullanıcısı',
-    aciklama: 'Aracı katmanını yönetir, şirket katmanını da görür. '
-      + 'Sevkiyat açamaz, şirket gönderisini değiştiremez; kendi belgesini üretir.' },
-  SIRKET: { ad: 'Şirket kullanıcısı (tam yetki)',
-    aciklama: 'Her şeyi görür ve değiştirir: maliyet, marj, tahsilat, sevkiyat. '
-      + 'Aracı katmanını göremez. Bu yetkiyi yalnız güvendiğiniz kişiye verin.' },
+  SIRKET: { ad: 'Yönetici (tam yetki)',
+    aciklama: 'Her şeyi görür ve değiştirir: maliyet, marj, tahsilat, sevkiyat, ayarlar. '
+      + 'Bu yetkiyi yalnız güvendiğiniz kişiye verin.' },
 };
 
 async function personelPenceresi() {

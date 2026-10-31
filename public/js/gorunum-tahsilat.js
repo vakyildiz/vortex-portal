@@ -57,13 +57,6 @@ async function yukle(kap) {
   const usdNot = (v) => (cokParaMi(pbH) ? `<div class="ipucu">USD karşılığı ${usd(v, 0)}</div>` : '');
 
   ic.innerHTML = `
-    <div class="uyari-serit ${araci ? 'dikkat' : 'bilgi'}" style="margin-bottom:16px;font-size:12.5px">
-      <span class="ikon">${araci ? '◇' : '◈'}</span>
-      <div>Bu panel <b>${araci ? 'aracı' : 'şirket'} hesabını</b> gösterir.
-      ${araci ? 'Şirketin tahsilatlarıyla karışmaz; ikisi ayrı yürür.'
-              : 'Aracının kendi tahsilatları buraya girmez.'}</div>
-    </div>
-
     ${o.gecikmis_musteri ? `
     <div class="uyari-serit tehlike" style="margin-bottom:16px;font-size:12.5px">
       <span class="ikon">⚠</span>
@@ -119,7 +112,8 @@ function vadeEtiketi(t) {
     return '<span style="color:var(--metin-3)" title="Vadeli satış; vade sevkiyatla başlar">—</span>';
   }
   if (t.gecikme_gun > 0) {
-    return `<span class="etiket et-kirmizi" title="Vade ${tarih(t.vade_tarihi)}">${t.gecikme_gun} gün gecikti</span>`;
+    // Kısa metin: bu sütun dar bir kartta duruyor, "gecikti" kelimesi satırı sardırıyordu
+    return `<span class="etiket et-kirmizi" title="Vade ${tarih(t.vade_tarihi)} · ${t.gecikme_gun} gün gecikti">${t.gecikme_gun} gün</span>`;
   }
   return `<span style="color:var(--metin-2)">${tarih(t.vade_tarihi)}</span>`;
 }
@@ -167,15 +161,14 @@ function teklifleriCiz(kap) {
     .sort((a, b) => (b.gecikme_gun - a.gecikme_gun) || (b.bakiye - a.bakiye));
   if (!acik.length) { el.innerHTML = bosKutu('Açık proforma yok', 'Tüm bakiyeler kapanmış.'); return; }
   el.innerHTML = `<div class="tablo-sar"><table class="t">
-    <thead><tr><th>Proforma</th><th>Müşteri</th><th>Tarih</th><th>Vade</th>
+    <thead><tr><th>Proforma</th><th>Müşteri</th><th>Vade</th>
       <th class="sag">Tutar</th><th class="sag">Ödenen</th><th class="sag">Bakiye</th></tr></thead>
     <tbody>${acik.map((t) => `
       <tr class="tiklanir" data-tid="${t.id}">
-        <td class="mono kalin">${kacis(t.teklif_no)}
+        <td class="mono kalin" style="white-space:nowrap">${kacis(t.teklif_no)}
           <div><span class="etiket et-notr" style="font-size:9.5px;padding:1px 6px;color:${kacis(t.sirket_renk)}">${kacis(t.sirket_kod)}</span></div></td>
         <td style="font-size:12.5px">${kacis(t.musteri_unvan || '—')}</td>
-        <td style="white-space:nowrap;color:var(--metin-2);font-size:12.5px">${tarih(t.tarih)}</td>
-        <td style="white-space:nowrap;font-size:12px">${vadeEtiketi(t)}</td>
+        <td style="white-space:nowrap;font-size:12px" title="Proforma tarihi ${tarih(t.tarih)}">${vadeEtiketi(t)}</td>
         <td class="sag sayi">${para(t.tutar, t.para_birimi)}</td>
         <td class="sag sayi" style="color:var(--yesil)">${para(t.odenen, t.para_birimi)}</td>
         <td class="sag sayi kalin" style="color:${t.gecikme_gun > 0 ? 'var(--kirmizi)' : 'var(--amber)'}">${para(t.bakiye, t.para_birimi)}</td>
@@ -235,7 +228,6 @@ function hareketleriCiz(kap) {
 /* ── TAHSİLAT FORMU ───────────────────────────────────────────────────── */
 export function tahsilatFormu(mevcut, bitince, sabitKatman = null) {
   const k = sabitKatman || katman;
-  const araci = k === 'ARACI';
   const duzenle = mevcut && mevcut.id;
 
   let musteriler = [];
@@ -246,13 +238,13 @@ export function tahsilatFormu(mevcut, bitince, sabitKatman = null) {
   const pf = (v) => para(v, pb());
 
   const kapat = pencere({
-    baslik: (duzenle ? 'Tahsilatı düzenle' : 'Tahsilat gir') + (araci ? ' — aracı hesabı' : ' — şirket hesabı'),
+    baslik: duzenle ? 'Tahsilatı düzenle' : 'Tahsilat gir',
     genis: true,
     govde: `
-      <div class="uyari-serit ${araci ? 'dikkat' : 'bilgi'}" style="margin-bottom:16px;font-size:12.5px">
-        <span class="ikon">${araci ? '◇' : '◈'}</span>
-        <div>Bu ödeme <b>${araci ? 'aracı' : 'şirket'} hesabına</b> yazılır.
-        Gelen tutarı birden fazla proformaya dağıtabilirsiniz; dağıtmadığınız kısım avans olarak kalır.</div>
+      <div class="uyari-serit bilgi" style="margin-bottom:16px;font-size:12.5px">
+        <span class="ikon">◈</span>
+        <div>Gelen tutarı birden fazla proformaya dağıtabilirsiniz;
+        dağıtmadığınız kısım avans olarak kalır.</div>
       </div>
       <div class="izgara iz-4">
         <div class="alan"><label>Müşteri *</label><select id="th-musteri"></select></div>
@@ -451,8 +443,7 @@ export async function tahsilatCari(kap, param) {
       : `<div class="kart"><div class="kart-govde">${bosKutu('Hareket yok', 'Bu hesapta proforma ya da ödeme yok.')}</div></div>`}
 
     <div class="kart" id="cr-odeme">
-      <div class="kart-bas"><h2>Ödeme gir</h2>
-        <div class="sag"><span class="katman-rozet ${araci ? 'araci' : 'sirket'}">${araci ? 'Aracı hesabına' : 'Şirket hesabına'}</span></div></div>
+      <div class="kart-bas"><h2>Ödeme gir</h2></div>
       <div class="kart-govde" id="cr-odeme-govde"></div>
     </div>
   </div>`;

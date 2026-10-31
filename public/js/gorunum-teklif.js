@@ -317,7 +317,6 @@ function ciz(kap) {
     <div>
       <h1 style="display:flex;align-items:center;gap:10px">
         <span class="mono">${kacis(t.teklif_no)}</span>
-        <span class="katman-rozet ${araci() ? 'araci' : 'sirket'}">${araci() ? 'Aracı kopyası' : 'Şirket'}</span>
       </h1>
       <div class="alt">${kacis(sr?.ticari_ad || '')} · ${kacis(t.musteri_unvan || 'müşteri seçilmedi')} · ${tarih(t.tarih)}</div>
     </div>
@@ -588,7 +587,6 @@ function kartTahsilat() {
   <div class="kart">
     <div class="kart-bas">
       <h2>Tahsilat</h2>
-      <span class="katman-rozet ${araci() ? 'araci' : 'sirket'}" style="font-size:10px">${araci() ? 'aracı hesabı' : 'şirket hesabı'}</span>
       <div class="sag">
         <span class="etiket et-mavi gizli" id="cari-rozet"></span>
         <button class="dg dg-sade dg-k gizli" id="dg-cariden" style="color:var(--mavi);border-color:rgba(31,107,176,.35)">
