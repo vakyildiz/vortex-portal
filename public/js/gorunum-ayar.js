@@ -2,6 +2,7 @@
 import { durum, api, sayi, yuzde, kacis, bildir, pencere, onay, tarih, tarihSaat, vurguAta,
          TEMALAR, temaOku, temaUygula, sirketBul } from './cekirdek.js';
 import { maliyetCarpani } from '/calc.mjs';
+import { katalogOku } from './katalog-oku.js';
 
 const SIKLIK_ADI = {
   saatlik: 'Saat başı', iki_saat: '2 saatte bir',
@@ -264,10 +265,17 @@ export async function ayarGorunumu(kap) {
         <div style="font-size:12.5px;color:var(--metin-3);margin-bottom:14px">${kacis(durum.katalog.liste_versiyonu || '')}</div>
         ` : '<div style="color:var(--metin-3);margin-bottom:14px">Katalog yüklü değil.</div>'}
         <div class="uyari-serit bilgi" style="margin-bottom:14px;font-size:12.5px"><span class="ikon">ⓘ</span>
-          <div>Yeni fiyat listesi geldiğinde terminalde şunu çalıştırın:<br>
-          <code style="font-size:12px">python3 docs/katalog_aktar.py "yeni-liste.xlsx"</code><br>
-          ardından aşağıdaki düğmeye basın. Ham alanlar saklanır; KDV ve aracı oranı çalışma anında uygulanır.</div></div>
-        <button class="dg dg-sade" id="k-aktar">Kataloğu yeniden aktar</button>
+          <div>Yeni fiyat listesi geldiğinde Excel dosyasını doğrudan buradan yükleyin.
+          Dosya tarayıcıda okunur, önce özeti görür sonra onaylarsınız. Ham alanlar saklanır;
+          KDV ve aracı oranı çalışma anında uygulanır.
+          <div style="margin-top:6px;color:var(--metin-3)">Terminalden yapmak isterseniz
+          <code style="font-size:12px">python3 docs/katalog_aktar.py "yeni-liste.xlsx"</code>
+          hâlâ çalışır; ardından "Dosyadan yeniden aktar" yeterlidir.</div></div></div>
+        <input type="file" id="k-dosya" accept=".xlsx,.xlsm" style="display:none">
+        <div style="display:flex;gap:10px;flex-wrap:wrap">
+          <button class="dg dg-ana" id="k-yukle">Excel yükle</button>
+          <button class="dg dg-sade" id="k-aktar">Dosyadan yeniden aktar</button>
+        </div>
       </div>
     </div>
 
@@ -422,14 +430,65 @@ export async function ayarGorunumu(kap) {
   });
   kap.querySelector('#s-yeni').onclick = () => sirketFormu(null, kap);
 
+  async function katalogAktarildi(r) {
+    bildir(`${sayi(r.kayit)} ürün aktarıldı`
+      + (r.kalici_maliyet ? `, ${sayi(r.kalici_maliyet)} kalıcı maliyet korundu` : ''), 'basari');
+    const ben = await api('/api/ben'); Object.assign(durum, ben);
+    ayarGorunumu(kap);
+  }
+
   kap.querySelector('#k-aktar').onclick = async () => {
     if (!await onay('Katalog data/katalog.jsonl dosyasından yeniden yüklenecek. Kayıtlı teklifler etkilenmez.',
-      { baslik: 'Kataloğu yeniden aktar', onayAdi: 'Aktar', tehlike: false })) return;
+      { baslik: 'Dosyadan yeniden aktar', onayAdi: 'Aktar', tehlike: false })) return;
+    try { await katalogAktarildi(await api('/api/katalog/aktar', { govde: {} })); }
+    catch (e) { bildir(e.message, 'hata'); }
+  };
+
+  /* Excel yükleme: dosya tarayıcıda okunur, özeti onaya sunulur, sonra
+     gönderilir. Katalog tamamen değişen bir işlem olduğu için kullanıcı ne
+     yüklediğini aktarımdan ÖNCE görür. */
+  const dosyaEl = kap.querySelector('#k-dosya');
+  kap.querySelector('#k-yukle').onclick = () => { dosyaEl.value = ''; dosyaEl.click(); };
+  dosyaEl.onchange = async () => {
+    const dosya = dosyaEl.files && dosyaEl.files[0];
+    if (!dosya) return;
+    let okunan;
+    bildir('Dosya okunuyor…');
+    try { okunan = await katalogOku(dosya); }
+    catch (e) { bildir(e.message, 'hata'); return; }
+
+    const o = okunan.ozet;
+    /* onay() metni kaçırdığı için özet penceresi elle kuruluyor: kullanıcı
+       sayıları tablo halinde görmeli, tek satır metinde kaybolmamalı. */
+    const onaylandi = await new Promise((coz) => pencere({
+      baslik: 'Kataloğu Excel’den aktar',
+      govde: `
+        <div style="font-size:13px;line-height:1.7;color:var(--metin-2)">
+          <div class="mono" style="margin-bottom:10px">${kacis(dosya.name)}</div>
+          <div class="izgara iz-3" style="margin-bottom:12px">
+            <div class="olcum"><div class="etiket">Ürün</div><div class="deger">${sayi(o.kayit)}</div></div>
+            <div class="olcum"><div class="etiket">Fiyatlı</div><div class="deger" style="font-size:19px">${sayi(o.fiyatli)}</div></div>
+            <div class="olcum ${o.fiyatsiz ? 'uyari' : ''}"><div class="etiket">Fiyatsız</div><div class="deger" style="font-size:19px">${sayi(o.fiyatsiz)}</div></div>
+          </div>
+          <div>Liste: <b>${kacis(okunan.meta.liste_versiyonu)}</b></div>
+          <div>Liste ilaç kuru: <b>${okunan.meta.ilac_kuru ? sayi(okunan.meta.ilac_kuru, 4) + ' ₺' : 'okunamadı'}</b></div>
+          <div>Eski barkodlu: ${sayi(o.eski_barkod)}</div>
+          <div style="margin-top:12px">Mevcut katalog tamamen bu listeyle değişir.
+          Kayıtlı teklifler etkilenmez, fiyatları teklife değerle işlenmiştir;
+          elle girilen kalıcı maliyetler korunur.</div>
+        </div>`,
+      kapanista: () => coz(false),
+      dugmeler: [
+        { ad: 'Vazgeç', sinif: 'dg-hayalet', tik: () => coz(false) },
+        { ad: `${sayi(o.kayit)} ürünü aktar`, sinif: 'dg-ana', tik: () => coz(true) },
+      ],
+    }));
+    if (!onaylandi) return;
+
+    bildir('Aktarılıyor…');
     try {
-      const r = await api('/api/katalog/aktar', { govde: {} });
-      bildir(`${sayi(r.kayit)} ürün aktarıldı`, 'basari');
-      const ben = await api('/api/ben'); Object.assign(durum, ben);
-      ayarGorunumu(kap);
+      await katalogAktarildi(await api('/api/katalog/aktar',
+        { govde: { meta: okunan.meta, satirlar: okunan.satirlar } }));
     } catch (e) { bildir(e.message, 'hata'); }
   };
 }

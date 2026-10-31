@@ -9,6 +9,6 @@
   },
   "scripts": {
     "start": "node server.mjs",
-    "test": "node --test test/calc.test.mjs test/eslestir.test.mjs test/koli.test.mjs test/katman.test.mjs test/numara.test.mjs test/yedek.test.mjs test/bildirim.test.mjs test/vade.test.mjs"
+    "test": "node --test test/calc.test.mjs test/eslestir.test.mjs test/koli.test.mjs test/katman.test.mjs test/numara.test.mjs test/yedek.test.mjs test/bildirim.test.mjs test/vade.test.mjs test/katalog-oku.test.mjs"
   }
 }
