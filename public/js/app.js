@@ -99,7 +99,7 @@ function kurulumEkrani() {
       <div class="izgara iz-3" style="margin-top:10px">
         ${alan('k-kod', 'Kullanıcı kodu (zorunlu)', 'ornek: ahmet')}
         ${alan('k-ad', 'Ad soyad', 'Ahmet Yılmaz')}
-        ${alan('k-pin', 'PIN (en az 4 hane)', '', 'password')}
+        ${alan('k-pin', 'PIN (en az 6 hane)', '', 'password')}
       </div>
 
       <div style="margin-top:18px;font-size:11px;font-weight:600;color:var(--metin-2);text-transform:uppercase;letter-spacing:.4px">Yedekleme</div>

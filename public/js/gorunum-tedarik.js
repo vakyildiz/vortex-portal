@@ -1007,7 +1007,7 @@ async function personelPenceresi() {
             <input id="p-kod" placeholder="ahmet" autocomplete="off">
             <span class="yardim">Giriş ekranında yazacağı ad</span></div>
           <div class="alan"><label>Ad soyad</label><input id="p-ad" placeholder="Ahmet Yılmaz"></div>
-          <div class="alan"><label>PIN (en az 4 hane)</label><input id="p-pin" type="password"></div>
+          <div class="alan"><label>PIN (en az 6 hane)</label><input id="p-pin" type="password"></div>
           <div class="alan"><label>Yetki</label>
             <select id="p-rol">
               ${Object.entries(ROL_BILGI).map(([k, v]) =>
@@ -1032,8 +1032,8 @@ async function personelPenceresi() {
         const ad = document.getElementById('p-ad').value.trim();
         const pin = document.getElementById('p-pin').value;
         const rol = document.getElementById('p-rol').value;
-        if (!kod || !ad || pin.length < 4) {
-          bildir('Kod, ad ve en az 4 haneli PIN gerekli', 'hata'); return false;
+        if (!kod || !ad || pin.length < 6) {
+          bildir('Kod, ad ve en az 6 haneli PIN gerekli', 'hata'); return false;
         }
         try {
           await api('/api/personel', { method: 'POST', govde: { kod, ad, pin, rol } });

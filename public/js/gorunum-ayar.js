@@ -609,7 +609,7 @@ function kullaniciFormu(pers, kap) {
       <div class="izgara iz-2">
         <div class="alan"><label>Kullanıcı kodu</label><input id="u-kod" placeholder="ornek: ayse"></div>
         <div class="alan"><label>Ad</label><input id="u-ad" placeholder="Ayşe Yılmaz"></div>
-        <div class="alan"><label>PIN (en az 4 hane)</label><input id="u-pin" type="password"></div>
+        <div class="alan"><label>PIN (en az 6 hane)</label><input id="u-pin" type="password"></div>
         <div class="alan"><label>Rol</label>
           <select id="u-rol">${Object.entries(pers.tanim.rol_adi).map(([k, a]) =>
             `<option value="${k}"${k === 'OFIS' ? ' selected' : ''}>${a}</option>`).join('')}</select></div>
