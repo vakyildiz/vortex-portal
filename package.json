@@ -1,0 +1,14 @@
+{
+  "name": "vortex-portal",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Vortex Portal — müşteri, teklif, satış ve görev takip portalı",
+  "engines": {
+    "node": ">=22.5.0"
+  },
+  "scripts": {
+    "start": "node server.mjs",
+    "test": "node --test test/araci-notlari.test.mjs test/bildirim.test.mjs test/calc.test.mjs test/ci-proforma.test.mjs test/destek.test.mjs test/eslestir.test.mjs test/gorev.test.mjs test/katalog-oku.test.mjs test/katman.test.mjs test/kismi-sevkiyat.test.mjs test/koli.test.mjs test/maske.test.mjs test/musteri-ozet.test.mjs test/navlun.test.mjs test/not-ayrimi.test.mjs test/numara.test.mjs test/pin.test.mjs test/push.test.mjs test/vade.test.mjs test/yedek.test.mjs"
+  }
+}
